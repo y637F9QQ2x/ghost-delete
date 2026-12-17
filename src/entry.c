@@ -397,6 +397,11 @@ void go(char *args, int len)
     BOF_OA      oa;
 
     /* ---- Parse operator arguments ---------------------------------- */
+    if (!args || len < 4) {
+        BeaconPrintf(CALLBACK_ERROR, "no args");
+        g_init = 0; return;
+    }
+
     BeaconDataParse(&parser, args, len);
     mode = BeaconDataShort(&parser);
     path = BeaconDataExtract(&parser, &pathLen);
