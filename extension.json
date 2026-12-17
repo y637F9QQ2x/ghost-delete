@@ -1,0 +1,41 @@
+{
+  "name": "ghost-delete",
+  "version": "1.0.0",
+  "command_name": "ghost-delete",
+  "extension_author": "Kazuma Matsumoto",
+  "original_author": "Kazuma Matsumoto",
+  "repo_url": "https://github.com/y637F9QQ2x/ghost-delete",
+  "help": "Multi-mode stealth file deletion exploiting divergent IRP generation across NT disposition pathways.",
+  "long_help": "Five deletion modes with distinct IRP footprints. Mode 0 (supersede): NtCreateFile FILE_SUPERSEDE destroys content + all ADS within IRP_MJ_CREATE, zero SET_INFO IRP. Mode 1 (direct): NtDeleteFile single-call removal, no user-visible handle. Mode 2 (posix): FileDispositionInformationEx with POSIX semantics, immediate name removal. Mode 3 (truncate): truncation to zero via FileAllocationInfo + FileEofInfo, USN records DATA_TRUNCATION not delete. Mode 4 (combo): supersede then NtDeleteFile, zero IRP_MJ_SET_INFORMATION across the entire lifecycle. Optional flags arg bit 0 forces read-only bypass in posix/truncate modes. x64 only.",
+  "entrypoint": "go",
+  "depends_on": "coff-loader",
+  "init": "",
+  "files": [
+    {
+      "os": "windows",
+      "arch": "amd64",
+      "path": "ghost_delete.x64.o"
+    }
+  ],
+  "arguments": [
+    {
+      "name": "mode",
+      "desc": "0 = supersede, 1 = direct, 2 = posix, 3 = truncate, 4 = combo",
+      "type": "short",
+      "optional": false
+    },
+    {
+      "name": "path",
+      "desc": "Target file path",
+      "type": "string",
+      "optional": false
+    },
+    {
+      "name": "flags",
+      "desc": "Bit 0 = force read-only bypass (posix/truncate modes)",
+      "type": "short",
+      "optional": true,
+      "default": "0"
+    }
+  ]
+}
