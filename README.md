@@ -105,7 +105,6 @@ ghost_delete.x64.o short:4 str:C:\path\target.txt
 - No CRT helper dependencies
 - `volatile g_init` pattern for cli4bofs EAX zeroing
 
-
 ## Disclaimer
 
 This tool is provided for authorized red-team engagements and security research only. Unauthorized use against systems you do not own or have explicit written permission to test is prohibited. The author assumes no responsibility for misuse or damage caused by this software.

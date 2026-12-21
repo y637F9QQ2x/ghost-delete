@@ -1,5 +1,7 @@
+# ghost-delete BOF -- Multi-mode stealth file deletion.
+
 NAME    := ghost_delete
-COMMON  := src/common
+COMMON  := ../common
 
 CC_X64  := x86_64-w64-mingw32-gcc
 STRIP64 := objcopy --strip-unneeded
@@ -9,13 +11,15 @@ WARN    := -Wall -Wextra
 
 all: $(NAME).x64.o
 
-$(NAME).x64.o: src/entry.c
-	$(CC_X64) $(CFLAGS) $(WARN) -o $@ src/entry.c
+$(NAME).x64.o: entry.c
+	$(CC_X64) $(CFLAGS) $(WARN) -o $@ entry.c
 	$(STRIP64) $@
 
-test: src/entry.c
-	$(CC_X64) -I$(COMMON) -g -O0 -DTEST -o $(NAME).exe src/entry.c $(COMMON)/beacon_stubs.c -lntdll
+# Standalone test exe -- links ntdll for Nt* API stubs via import lib.
+test: entry.c
+	$(CC_X64) -I$(COMMON) -g -O0 -DTEST -o $(NAME).exe entry.c $(COMMON)/beacon_stubs.c -lntdll
 
+# Verify no CRT helper relocations and no sensitive strings.
 verify: $(NAME).x64.o
 	@objdump -r $(NAME).x64.o | grep -E '__chkstk_ms|__udivdi3|__divdi3|__u?moddi3' \
 	  && echo "WARNING: CRT helper relocation present" || echo "OK: no CRT helper relocations"
