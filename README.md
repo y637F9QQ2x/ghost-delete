@@ -1,6 +1,6 @@
 # ghost-delete
 
-Multi-mode file deletion exploiting divergent IRP generation across NT file disposition pathways.
+Deletes a file through one of five NT disposition pathways, each generating a distinct IRP pattern to avoid specific minifilter interception points.
 
 ## Mechanism
 
