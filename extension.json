@@ -1,40 +1,40 @@
 {
-    "name": "ghost-delete",
-    "version": "1.0.0",
-    "command_name": "ghost-delete",
-    "extension_author": "Kazuma Matsumoto",
-    "original_author": "Kazuma Matsumoto",
-    "repo_url": "https://github.com/y637F9QQ2x/ghost-delete",
-    "help": "Multi-mode stealth file deletion exploiting divergent IRP generation across NT file disposition pathways.",
-    "long_help": "Five deletion modes that exploit different NT kernel code paths, each generating a distinct IRP footprint. The operator selects the mode that best evades the target's specific minifilter/EDR stack.\n\nArguments:\n  mode   short  Deletion mode (0-4)\n  path   string Target file path\n  flags  short  Optional flags (1 = bypass read-only, modes 2 and 3 only)\n\nModes:\n  0 - supersede: NtCreateFile(FILE_SUPERSEDE). Zero IRP_MJ_SET_INFORMATION.\n  1 - direct: NtDeleteFile. Single call, no handle created.\n  2 - posix: FileDispositionInformationEx with POSIX semantics.\n  3 - truncate: Content destruction via FileAllocationInfo + FileEofInfo = 0.\n  4 - combo: Supersede then NtDeleteFile. Maximum stealth.\n\nUsage:\n  ghost-delete 0 C:\\path\\target.txt\n  ghost-delete 2 C:\\path\\readonly.txt 1\n\nx64 only.",
-    "entrypoint": "go",
-    "depends_on": "coff-loader",
-    "init": "",
-    "files": [
-        {
-            "os": "windows",
-            "arch": "amd64",
-            "path": "ghost_delete.x64.o"
-        }
-    ],
-    "arguments": [
-        {
-            "name": "mode",
-            "desc": "Deletion mode: 0=supersede, 1=direct, 2=posix, 3=truncate, 4=combo",
-            "type": "short",
-            "optional": false
-        },
-        {
-            "name": "path",
-            "desc": "Target file path",
-            "type": "string",
-            "optional": false
-        },
-        {
-            "name": "flags",
-            "desc": "Optional flags (1 = bypass read-only attribute, modes 2 and 3 only)",
-            "type": "short",
-            "optional": true
-        }
-    ]
+  "name": "ghost-delete",
+  "version": "1.0.0",
+  "command_name": "ghost-delete",
+  "extension_author": "Kazuma Matsumoto",
+  "original_author": "Kazuma Matsumoto",
+  "repo_url": "https://github.com/y637F9QQ2x/ghost-delete",
+  "help": "Multi-mode file deletion exploiting divergent IRP generation across NT file disposition pathways.",
+  "long_help": "Five deletion modes that exploit different NT kernel code paths, each generating a distinct IRP footprint. The operator selects the mode that best evades the target's specific minifilter/EDR stack.\n\nArguments:\n  mode   short  Deletion mode (0-4)\n  path   string Target file path\n  flags  short  Optional flags (1 = bypass read-only, modes 2 and 3 only)\n\nModes:\n  0 - supersede: NtCreateFile(FILE_SUPERSEDE). Zero IRP_MJ_SET_INFORMATION.\n  1 - direct: NtDeleteFile. Single call, no handle created.\n  2 - posix: FileDispositionInformationEx with POSIX semantics.\n  3 - truncate: Content destruction via FileAllocationInfo + FileEofInfo = 0.\n  4 - combo: Supersede then NtDeleteFile. Zero IRP_MJ_SET_INFORMATION across the entire lifecycle.\n\nUsage:\n  ghost-delete 0 C:\\path\\target.txt\n  ghost-delete 2 C:\\path\\readonly.txt 1\n\nx64 only.",
+  "entrypoint": "go",
+  "depends_on": "coff-loader",
+  "init": "",
+  "files": [
+    {
+      "os": "windows",
+      "arch": "amd64",
+      "path": "ghost_delete.x64.o"
+    }
+  ],
+  "arguments": [
+    {
+      "name": "mode",
+      "desc": "Deletion mode: 0=supersede, 1=direct, 2=posix, 3=truncate, 4=combo",
+      "type": "short",
+      "optional": false
+    },
+    {
+      "name": "path",
+      "desc": "Target file path",
+      "type": "string",
+      "optional": false
+    },
+    {
+      "name": "flags",
+      "desc": "Optional flags (1 = bypass read-only attribute, modes 2 and 3 only)",
+      "type": "short",
+      "optional": true
+    }
+  ]
 }

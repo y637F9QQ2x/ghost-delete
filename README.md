@@ -1,10 +1,10 @@
 # ghost-delete
 
-Multi-mode stealth file deletion exploiting divergent IRP generation across NT file disposition pathways.
+Multi-mode file deletion exploiting divergent IRP generation across NT file disposition pathways.
 
 ## Mechanism
 
-Five deletion modes that exploit different NT kernel code paths, each generating a distinct IRP footprint.  The operator selects the mode that best evades the target's specific minifilter/EDR stack.
+Each mode targets a different minifilter interception point; the operator selects the mode that fits the target's minifilter/EDR stack.
 
 | Mode | API Chain | Key Property |
 |------|-----------|-------------|
@@ -12,7 +12,7 @@ Five deletion modes that exploit different NT kernel code paths, each generating
 | **1 - direct** | `NtDeleteFile` | Single-call removal. No handle created through ObpCreateHandle (kernel uses stack-allocated dummy). Zero IRP_MJ_SET_INFORMATION. |
 | **2 - posix** | `NtOpenFile` + `NtSetInformationFile(FileDispositionInformationEx, 0x3/0x13)` + `NtClose` | POSIX semantics: name removed immediately on last close. Optional read-only bypass with `FILE_DISPOSITION_IGNORE_READONLY_ATTRIBUTE`. |
 | **3 - truncate** | `NtOpenFile` + `NtSetInformationFile(FileAllocationInfo=0)` + `NtSetInformationFile(FileEofInfo=0)` + `NtClose` | Content destroyed via truncation. USN journal records DATA_TRUNCATION, not delete. Minifilters on class 13 do not trigger. |
-| **4 - combo** | Mode 0 then Mode 1 | Supersede destroys content + all ADS (zero SET_INFO IRP), then NtDeleteFile removes directory entry (no handle). Maximum stealth. |
+| **4 - combo** | Mode 0 then Mode 1 | Supersede destroys content + all ADS (zero SET_INFO IRP), then NtDeleteFile removes directory entry (no handle). |
 
 ## ETW-TI / Telemetry Profile
 
@@ -61,7 +61,7 @@ All NT API calls dispatched via Hell's Hall SSN resolution + indirect syscall ga
 | `FileDispositionInformationEx` with `POSIX_SEMANTICS` flag | Mode 2 | POSIX delete semantics are uncommon on Windows. EDR rules inspecting the `FileInformationClass` and flags could detect this. |
 | Stack frame analysis at syscall boundary | NtCreateFile (mode 0, 3) | NtCreateFile dispatched without return-address spoofing. Kernel ETW call stack collection (Elastic 2025) would see BOF memory (MEM_PRIVATE) in the call chain for this specific call. All other syscalls are spoofed. |
 
-**Note**: No single mode is undetectable. The operator should select the mode that evades the specific EDR/minifilter stack deployed on the target. Mode 4 (combo) produces the fewest `IRP_MJ_SET_INFORMATION` events (zero), making it hardest for minifilter-based correlation rules but it still generates `IRP_MJ_CREATE` events that are unavoidable.
+**Note**: No single mode is undetectable. The operator should select the mode that evades the specific EDR/minifilter stack deployed on the target. Mode 4 (combo) produces zero `IRP_MJ_SET_INFORMATION` events. Minifilter correlation rules that watch class 13 or 64 do not fire, but `IRP_MJ_CREATE` events are still generated.
 
 ## Build
 
